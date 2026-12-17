@@ -703,6 +703,8 @@ The acting person is `user_id` in the JSON body, or the `user_id` query paramete
 
 Filter the list with `GET /messages?user_id=&tags=grammar,vocab`. A message matches when it has any of those tags. Omit `tags` and the list is not filtered by tag. Optional filters `author_id`, `media_id`, and `sentence_id` narrow the list further and combine with AND. `author_id` must start with `user_` and matches the message author. `media_id` and `sentence_id` are integers ≥ 0. An unknown `author_id` returns an empty list. `limit` defaults to 50, with a maximum of 100, and `offset` defaults to 0.
 
+Each message has `last_reply_at`: the `created_at` of its newest reply in Unix seconds, counting every reply (secret ones included), or `null` when it has none. It moves back if the newest reply is deleted. It's on every list form and on `GET /messages/:id`.
+
 `pinned` is an optional boolean and `pin_rank` is an optional integer of 1 or more. Only the chat owner can set them. `1` is more important than `2`. Unpinning sets `pin_rank` to `null`. Omitting both fields on a PUT leaves the current pin.
 
 `pinned_range` is an optional object `{ "start": number, "end": number }` of unix seconds for the client. Only the chat owner can set it. Both values must be integers ≥ 0 with `start <= end`. Omit on create stores `null`. Omit on PUT leaves the current value. Send `null` to clear it. It is independent of `pinned` and `pin_rank`.

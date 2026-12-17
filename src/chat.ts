@@ -54,6 +54,7 @@ type MessageRow = {
   created_at: number;
   updated_at: number;
   reply_count: number;
+  last_reply_at: number | null;
   like_count: number;
 };
 
@@ -99,6 +100,7 @@ const MESSAGE_SELECT = `SELECT m.id, m.user_id, u.display_name, m.body, m.secret
         WHERE r.message_id = m.id
           AND (r.secret = 0 OR r.user_id = ?1 OR m.user_id = ?1 OR ?1 = ?2)
        ) AS reply_count,
+       (SELECT MAX(r.created_at) FROM replies r WHERE r.message_id = m.id) AS last_reply_at,
        (SELECT COUNT(*) FROM likes l WHERE l.message_id = m.id) AS like_count,
        (SELECT COALESCE(
           json_group_array(
