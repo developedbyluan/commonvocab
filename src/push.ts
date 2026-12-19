@@ -17,6 +17,8 @@ type Bindings = CloudflareBindings & {
   // The Firebase service account JSON key, set with `wrangler secret put`. Without it,
   // provider = "fcm" tokens are skipped.
   FIREBASE_SERVICE_ACCOUNT?: string;
+  // Kill switch: notifications are sent only when this is exactly "true". Unset means off.
+  PUSH_NOTIFICATIONS_ENABLED?: string;
 };
 
 type Provider = "expo" | "apns" | "fcm";
@@ -146,6 +148,15 @@ export async function notifyNewPin(
   message: PinnedMessageForPush,
   actorId: string,
 ): Promise<void> {
+  if (env.PUSH_NOTIFICATIONS_ENABLED !== "true") {
+    console.log(
+      JSON.stringify({
+        message: "new pin push skipped: PUSH_NOTIFICATIONS_ENABLED is not true",
+        message_id: message.id,
+      }),
+    );
+    return;
+  }
   const content: PushContent = {
     title: "New event",
     body: firstLine(message.body),

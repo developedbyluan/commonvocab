@@ -750,6 +750,14 @@ npx wrangler d1 migrations apply commonvocab --remote
 
 The Practice Offline app registers each phone's Expo push token, and the worker sends a "New event" push through Expo when a message becomes pinned. The full write-up is in `docs/push_notifications.md`.
 
+**Notifications are off unless the `PUSH_NOTIFICATIONS_ENABLED` secret is `true`.** While off, pinning and `/push-tokens` work as usual, but nothing is sent to phones. Turn it on (takes effect right away, no code deploy):
+
+```bash
+npx wrangler secret put PUSH_NOTIFICATIONS_ENABLED   # enter: true
+```
+
+Turn it off again with `npx wrangler secret delete PUSH_NOTIFICATIONS_ENABLED`.
+
 `POST /push-tokens` `{ user_id, token, provider: "expo", platform: "android" | "ios" }` registers a phone. A token that already exists moves to the new `user_id`. `DELETE /push-tokens?token=&user_id=` removes it, and returns 404 when nothing matches. Both use the chat Basic auth.
 
 Tokens registered with `provider: "fcm"` are sent straight to Firebase through the FCM HTTP v1 API, with the same title, body and data (`type: "new-pinned"`, `messageId` as a string, because FCM data values are strings) on the `new-events` channel. The worker reads the Firebase service account JSON from the `FIREBASE_SERVICE_ACCOUNT` secret. Without it, FCM tokens are skipped and a warning is logged. Tokens FCM reports as `UNREGISTERED` are deleted.
